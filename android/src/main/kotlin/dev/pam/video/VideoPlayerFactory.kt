@@ -12,6 +12,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import dev.pam.nativeapp.media.PamBufferedPlaybacks
 import dev.pam.nativeapp.protocol.WireMap
 import dev.pam.nativeapp.protocol.WireValue
 import dev.pam.nativeapp.views.NativeViewFactory
@@ -21,6 +22,12 @@ import java.io.File
 // here keeps the requirement from leaking to apps that register the factory.
 @OptIn(UnstableApi::class)
 class VideoPlayerFactory(private val applicationContext: Context) : NativeViewFactory {
+    init {
+        // The core's `Video`/`MediaPlayer` with preloadSeconds or startBufferMs
+        // plays through this plugin's ExoPlayer (PAM Native ships no Media3).
+        PamBufferedPlaybacks.install(ExoBufferedPlaybacks.provider)
+    }
+
     override fun create(context: Context, emit: (ByteArray) -> Unit): View = PamVideoView(context, emit)
 
     override fun update(view: View, properties: Map<String, WireValue>) {
