@@ -54,9 +54,9 @@ Decoder, buffering, controls and progress timing remain native rather than cross
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| Android | API 26+ | Media3 1.9.3 (ExoPlayer, DASH, HLS, UI); HLS, DASH, Widevine, ClearKey |
+| Android | API 26+ | Media3 1.10.1 (ExoPlayer, DASH, HLS, UI); HLS, DASH, Widevine, ClearKey |
 | iOS | 15.0+ | AVFoundation, AVKit; HLS, FairPlay |
-| PAM Native | 0.8.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
+| PAM Native | 1.58.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
 <a id="requirements"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> What installation does
@@ -65,7 +65,7 @@ Decoder, buffering, controls and progress timing remain native rather than cross
 
 Use `pam packages` to inspect direct installed Composer dependencies and `pam composer remove pushinbr/pam-native-video` to uninstall the capability.
 
-- **Android:** no permissions besides network access. Dependencies: `androidx.media3:media3-exoplayer`, `-exoplayer-dash`, `-exoplayer-hls` and `-ui` `1.9.3`. When `pam-native-media`, `pam-native-audio` or `pam-native-media-editor` (Media3 `1.10.1`) are installed too, Gradle resolves every Media3 artifact to the newest requested version.
+- **Android:** no permissions besides network access. Dependencies: `androidx.media3:media3-exoplayer`, `-exoplayer-dash`, `-exoplayer-hls` and `-ui` `1.10.1`, the version `pam-native-media`, `pam-native-audio` and `pam-native-media-editor` use. The PAM Native core ships no Media3 since 1.58.0, so an app without this package (or another Media3 plugin) carries none.
 - **iOS:** frameworks `AVFoundation` and `AVKit`; no Info.plist keys. FairPlay needs a certificate and license server of your own.
 
 <a id="what-you-can-build"></a>
@@ -118,6 +118,8 @@ On macOS, run the focused subtitle, time and sandbox checks with `swiftc ios/Sou
 
 The PAM Native core already ships `<MediaPlayer>` (`Pam\Native\UI\MediaPlayer`) for feed, story and chat media; Zé Chat plays its gallery, story and editor videos with it. Add this package when you need what the core player does not do: DRM (Widevine, ClearKey, FairPlay), DASH on Android, external WebVTT/SRT/TTML subtitles, bitrate caps, forward-buffer tuning and native transport controls.
 
+On Android it also gives the core's `<MediaPlayer>` its forward buffer: with PAM Native 1.58.0 or newer, a player with `preloadSeconds()` or `startBufferMs()` plays through this package's ExoPlayer (the core installs no Media3 of its own). Without this package such a player still plays, with the platform `MediaPlayer` and no forward buffer, and the app logs a `PamNative` warning that names this package.
+
 <a id="production-checklist"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Production checklist
 
@@ -140,6 +142,7 @@ The PAM Native core already ships `<MediaPlayer>` (`Pam\Native\UI\MediaPlayer`) 
 
 | `pushinbr/pam-native-video` | `pushinbr/pam-native` | Android | iOS |
 | --- | --- | --- | --- |
+| 0.5.x | `>=1.58.0 <2.0.0` | API 26+, Media3 1.10.1; forward buffer of the core's `<MediaPlayer>` | 15+, external subtitles |
 | 0.4.x | `>=0.8.0 <2.0.0` (tested with 1.14.x) | API 26+, Media3 1.9.3 | 15+, external subtitles |
 | 0.3.x | `>=0.8.0 <1.0.0` | API 26+ | 15+, no external subtitles |
 

@@ -4,3 +4,6 @@
 /.phpstan.cache/
 /.idea/
 /.DS_Store
+/android/build/
+/android/.gradle/
+/.pam-native/

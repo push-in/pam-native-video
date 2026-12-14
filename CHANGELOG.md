@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Android: the core's `<MediaPlayer>` with `preloadSeconds()` or
+  `startBufferMs()` plays through this package's ExoPlayer. PAM Native 1.58.0
+  ships no Media3 and asks plugins for that player
+  (`dev.pam.nativeapp.media.PamBufferedPlaybacks`); `VideoPlayerFactory`
+  installs it. The player follows the host's media network policy (retries,
+  `Retry-After` and the per-host pause shared with images). Requires
+  `pushinbr/pam-native` 1.58.0 or newer. **Migration:** an app that sets
+  `preloadSeconds()` or `startBufferMs()` on Android installs this package to
+  keep its forward buffer.
+- Android: Media3 1.10.1 for ExoPlayer, DASH, HLS and UI (was 1.9.3), one
+  version declared only in `pam-native.plugin.json`, the one the other Media3
+  plugins use.
+- Android: a standalone Gradle harness (`android/`) compiles, lints and runs
+  the instrumented tests: MP4 and HLS through the buffered player, Retry-After,
+  host pause and permanent versus transient failures.
 ## 0.4.1 - 2026-11-11
 
 - Android: `VideoPlayerFactory` opts in to Media3's unstable APIs itself
