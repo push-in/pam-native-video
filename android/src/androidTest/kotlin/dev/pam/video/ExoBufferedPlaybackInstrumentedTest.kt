@@ -5,6 +5,9 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.view.Surface
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.HttpDataSource
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.pam.nativeapp.media.PamBufferedPlayback
@@ -13,6 +16,7 @@ import dev.pam.nativeapp.media.PamForwardBuffer
 import dev.pam.nativeapp.media.PamMediaLoadPolicy
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -37,6 +41,7 @@ import org.junit.runner.RunWith
  * retry policy is followed (Retry-After, per-host pause), and failures say
  * whether a later retry may help.
  */
+@androidx.annotation.OptIn(markerClass = [UnstableApi::class])
 @RunWith(AndroidJUnit4::class)
 class ExoBufferedPlaybackInstrumentedTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -129,6 +134,33 @@ class ExoBufferedPlaybackInstrumentedTest {
         main.post { player.play(1f) }
         assertTrue(await { player.isPlaying })
         assertTrue("its clock moves", await { player.positionMs > 0 })
+    }
+
+    @Test
+    fun aRemotePlaylistCannotOpenAFileOfTheApp() {
+        val local = Uri.fromFile(asset("pam-video/red-blue.mp4"))
+        server = TestServer {
+            val playlist = "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n" +
+                "#EXTINF:2.0,\n$local\n#EXT-X-ENDLIST\n"
+            Response(200, mapOf("Content-Type" to "application/vnd.apple.mpegurl"), playlist.toByteArray())
+        }
+        val events = Events()
+        create(Uri.parse(server!!.url("/index.m3u8")), events)
+
+        assertTrue("it fails without retrying", events.failed.await(5, TimeUnit.SECONDS))
+        assertEquals("a later retry cannot help", false, events.transient)
+        assertEquals("nothing was prepared", 1L, events.prepared.count)
+    }
+
+    @Test
+    fun clearTextHttpIsAPermanentFailure() {
+        val policy = RecordingPolicy()
+        val refused = HttpDataSource.CleartextNotPermittedException(
+            IOException("Cleartext HTTP traffic not permitted"),
+            DataSpec(Uri.parse("http://media.example/clip.mp4")),
+        )
+
+        assertEquals(false, isTransientPlaybackError(refused, policy))
     }
 
     @Test

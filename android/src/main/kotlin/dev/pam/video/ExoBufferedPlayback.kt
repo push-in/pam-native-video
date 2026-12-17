@@ -29,6 +29,7 @@ import dev.pam.nativeapp.media.PamBufferedPlaybackProvider
 import dev.pam.nativeapp.media.PamForwardBuffer
 import dev.pam.nativeapp.media.PamMediaLoadPolicy
 import dev.pam.nativeapp.media.PamMediaTrack
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -116,6 +117,7 @@ internal class ExoBufferedPlayback(
                 val dataSource = ResolvingDataSource.Factory(DefaultDataSource.Factory(appContext)) { spec ->
                     val paused = policy.pausedForMs(spec.uri.host)
                     if (paused > 0) throw MediaHostPausedException(spec.uri.host.orEmpty(), paused)
+                    requireReachableFrom(uri, spec.uri)
                     spec
                 }
                 val current = ExoPlayer.Builder(appContext)
@@ -381,6 +383,21 @@ private const val OWNER_QUIT_DELAY_MS = 3_000L
 private const val FIRST_FRAME_FALLBACK_MS = 400L
 
 
+/**
+ * A remote playlist names its segments and keys: it may point at the web (or
+ * inline `data:`), never at the app's files, content providers or sockets.
+ * Not found is permanent for the load policy, so it fails without retries.
+ */
+internal fun requireReachableFrom(source: Uri, target: Uri) {
+    if (source.scheme?.lowercase() !in REMOTE_SCHEMES) return
+    val scheme = target.scheme?.lowercase()
+    if (scheme !in REMOTE_SCHEMES && scheme != "data") {
+        throw FileNotFoundException("A remote playlist cannot open a $scheme source.")
+    }
+}
+
+private val REMOTE_SCHEMES = setOf("http", "https")
+
 /** The host answered 429/503 a moment ago: no request is made until its pause ends. */
 internal class MediaHostPausedException(
     val host: String,
@@ -413,6 +430,8 @@ internal class VideoLoadErrorPolicy(
         causeOf<MediaHostPausedException>(error)?.let { paused ->
             return policy.pausedRetryDelayMs(paused.remainingMs)
         }
+        // The app forbids clear-text HTTP: no later attempt can succeed.
+        if (causeOf<HttpDataSource.CleartextNotPermittedException>(error) != null) return C.TIME_UNSET
         if (causeOf<HttpDataSource.HttpDataSourceException>(error) != null) {
             return policy.networkRetryDelayMs(attempt)
         }
@@ -437,6 +456,7 @@ internal class VideoLoadErrorPolicy(
 internal fun isTransientPlaybackError(error: Throwable?, policy: PamMediaLoadPolicy): Boolean {
     causeOf<HttpDataSource.InvalidResponseCodeException>(error)?.let { return policy.isTransientStatus(it.responseCode) }
     if (causeOf<MediaHostPausedException>(error) != null) return true
+    if (causeOf<HttpDataSource.CleartextNotPermittedException>(error) != null) return false
     if (causeOf<HttpDataSource.HttpDataSourceException>(error) != null) return true
     return (error as? PlaybackException)?.errorCode in setOf(
         PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,

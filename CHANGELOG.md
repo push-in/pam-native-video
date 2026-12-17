@@ -11,9 +11,9 @@
   `pushinbr/pam-native` 1.58.0 or newer. **Migration:** an app that sets
   `preloadSeconds()` or `startBufferMs()` on Android installs this package to
   keep its forward buffer.
-- Android: Media3 1.10.1 for ExoPlayer, DASH, HLS and UI (was 1.9.3), one
-  version declared only in `pam-native.plugin.json`, the one the other Media3
-  plugins use.
+- Android: Media3 1.10.1 for ExoPlayer, DASH, HLS and UI (was 1.9.3), the
+  version the other Media3 plugins use. A package test keeps the test harness
+  on the version of `pam-native.plugin.json`.
 - Android: a standalone Gradle harness (`android/`) compiles, lints and runs
   the instrumented tests: MP4 and HLS through the buffered player, Retry-After,
   host pause and permanent versus transient failures.
@@ -23,6 +23,11 @@
 - Android: HLS with fragmented MP4 segments addressed by byte range
   (`EXT-X-MAP` and `EXT-X-BYTERANGE` over one file) has an instrumented test.
   The platform `MediaPlayer` the core falls back to rejects that source.
+- Android: a remote playlist can open only `http`, `https` and `data:` sources,
+  not files, content providers or sockets of the device. Clear-text HTTP that
+  the app forbids fails at once instead of being retried as a network error.
+- Package: the Composer archive leaves out the CI workflows, the tests and the
+  Android test harness.
 
 ## 0.4.1 - 2026-11-11
 

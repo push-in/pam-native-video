@@ -27,7 +27,7 @@ All classes live in `Pam\Native\Video`.
 | `State = 1` | `state` (`VideoPlaybackState` value) |
 | `Progress = 2` | `positionMillis`, `durationMillis`, `bufferedMillis` |
 | `Error = 3` | `state` (`Failed`), `message` |
-| `Tracks = 4` | Reserved; not emitted by 0.4 |
+| `Tracks = 4` | Reserved; not emitted by 0.5 |
 
 `VideoPlaybackState`: `Idle = 1`, `Buffering = 2`, `Ready = 3`, `Ended = 4`,
 `Failed = 5`. Convert with `VideoPlaybackState::tryFrom((int) $event['state'])`.
