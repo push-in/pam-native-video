@@ -1,1 +1,10 @@
 /example export-ignore
+/.github/workflows export-ignore
+/tests export-ignore
+/phpstan.neon export-ignore
+/.gitignore export-ignore
+/.gitattributes export-ignore
+/android/build.gradle.kts export-ignore
+/android/settings.gradle.kts export-ignore
+/android/gradle.properties export-ignore
+/android/src/androidTest export-ignore

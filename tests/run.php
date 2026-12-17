@@ -27,4 +27,13 @@ $test('passes external subtitle URL to the native host without mutating the buil
 $test('rejects insecure and invalid sources',static function():void{foreach(['http://example.test/a.mp4','']as$source){try{VideoPlayer::make($source);throw new RuntimeException('invalid source accepted');}catch(InvalidArgumentException){}}});
 $test('builds bounded cross-platform DRM contracts',static function():void{$drm=new VideoDrmConfiguration(VideoDrmScheme::Widevine,'https://license.example.test/widevine','Bearer opaque');$player=VideoPlayer::make('https://cdn.example.test/protected.mpd')->drm($drm)->playbackRate(1.25)->preferredPeakBitRate(8_000_000)->preferredForwardBuffer(15_000);if($player->toElement()::class!==CustomView::class)throw new RuntimeException('DRM player is not a native custom view');});
 $test('requires complete FairPlay configuration',static function():void{try{new VideoDrmConfiguration(VideoDrmScheme::FairPlay,'https://license.example.test/fps');throw new RuntimeException('invalid FairPlay configuration accepted');}catch(InvalidArgumentException){}});
+$test('tests Android with the Media3 version applications build with',static function():void{
+    $root = dirname(__DIR__);
+    $manifest = json_decode((string) file_get_contents($root.'/pam-native.plugin.json'), true, 16, JSON_THROW_ON_ERROR);
+    preg_match_all('/implementation\("(androidx\.media3:[^"]+)"\)/', (string) file_get_contents($root.'/android/build.gradle.kts'), $harness);
+    $android = is_array($manifest) ? ($manifest['android'] ?? null) : null;
+    if ($harness[1] === [] || !is_array($android) || $harness[1] !== ($android['dependencies'] ?? null)) {
+        throw new RuntimeException('android/build.gradle.kts and pam-native.plugin.json declare different Media3 dependencies');
+    }
+});
 $failed=0;foreach($tests as$n=>$f){try{$f();fwrite(STDOUT,"PASS $n\n");}catch(Throwable$e){$failed++;fwrite(STDERR,"FAIL $n: {$e->getMessage()}\n");}}fwrite(STDOUT,count($tests)." tests, $failed failures\n");exit($failed?1:0);

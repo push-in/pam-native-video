@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.5.0 - 2026-12-17
+
+- Android: the core's `<MediaPlayer>` with `preloadSeconds()` or
+  `startBufferMs()` plays through this package's ExoPlayer. PAM Native 1.58.0
+  ships no Media3 and asks plugins for that player
+  (`dev.pam.nativeapp.media.PamBufferedPlaybacks`); `VideoPlayerFactory`
+  installs it. The player follows the host's media network policy (retries,
+  `Retry-After` and the per-host pause shared with images). Requires
+  `pushinbr/pam-native` 1.58.0 or newer. **Migration:** an app that sets
+  `preloadSeconds()` or `startBufferMs()` on Android installs this package to
+  keep its forward buffer.
+- Android: Media3 1.10.1 for ExoPlayer, DASH, HLS and UI (was 1.9.3), the
+  version the other Media3 plugins use. A package test keeps the test harness
+  on the version of `pam-native.plugin.json`.
+- Android: a standalone Gradle harness (`android/`) compiles, lints and runs
+  the instrumented tests: MP4 and HLS through the buffered player, Retry-After,
+  host pause and permanent versus transient failures.
+- Android: the minimum is API 24 (was 26), so an app with `android.minSdk: 24`
+  can install the package. Media3 1.10.1 supports API 23 and the code uses no
+  API above 24; CI runs the instrumented tests on API 24 and API 36.
+- Android: HLS with fragmented MP4 segments addressed by byte range
+  (`EXT-X-MAP` and `EXT-X-BYTERANGE` over one file) has an instrumented test.
+  The platform `MediaPlayer` the core falls back to rejects that source.
+- Android: a remote playlist can open only `http`, `https` and `data:` sources,
+  not files, content providers or sockets of the device. Clear-text HTTP that
+  the app forbids fails at once instead of being retried as a network error.
+- Package: the Composer archive leaves out the CI workflows, the tests and the
+  Android test harness.
+
 ## 0.4.1 - 2026-11-11
 
 - Android: `VideoPlayerFactory` opts in to Media3's unstable APIs itself
