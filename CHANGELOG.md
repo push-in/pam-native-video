@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-12-17
 
 - Android: the core's `<MediaPlayer>` with `preloadSeconds()` or
   `startBufferMs()` plays through this package's ExoPlayer. PAM Native 1.58.0
@@ -17,6 +17,13 @@
 - Android: a standalone Gradle harness (`android/`) compiles, lints and runs
   the instrumented tests: MP4 and HLS through the buffered player, Retry-After,
   host pause and permanent versus transient failures.
+- Android: the minimum is API 24 (was 26), so an app with `android.minSdk: 24`
+  can install the package. Media3 1.10.1 supports API 23 and the code uses no
+  API above 24; CI runs the instrumented tests on API 24 and API 36.
+- Android: HLS with fragmented MP4 segments addressed by byte range
+  (`EXT-X-MAP` and `EXT-X-BYTERANGE` over one file) has an instrumented test.
+  The platform `MediaPlayer` the core falls back to rejects that source.
+
 ## 0.4.1 - 2026-11-11
 
 - Android: `VideoPlayerFactory` opts in to Media3's unstable APIs itself

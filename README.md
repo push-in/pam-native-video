@@ -54,7 +54,7 @@ Decoder, buffering, controls and progress timing remain native rather than cross
 
 | Platform | Support | Notes |
 | --- | --- | --- |
-| Android | API 26+ | Media3 1.10.1 (ExoPlayer, DASH, HLS, UI); HLS, DASH, Widevine, ClearKey |
+| Android | API 24+ | Media3 1.10.1 (ExoPlayer, DASH, HLS, UI); HLS, DASH, Widevine, ClearKey |
 | iOS | 15.0+ | AVFoundation, AVKit; HLS, FairPlay |
 | PAM Native | 1.58.0 to < 2.0.0 | From `pam-native.plugin.json`; PHP 8.5+ |
 
@@ -118,7 +118,7 @@ On macOS, run the focused subtitle, time and sandbox checks with `swiftc ios/Sou
 
 The PAM Native core already ships `<MediaPlayer>` (`Pam\Native\UI\MediaPlayer`) for feed, story and chat media; Zé Chat plays its gallery, story and editor videos with it. Add this package when you need what the core player does not do: DRM (Widevine, ClearKey, FairPlay), DASH on Android, external WebVTT/SRT/TTML subtitles, bitrate caps, forward-buffer tuning and native transport controls.
 
-On Android it also gives the core's `<MediaPlayer>` its forward buffer: with PAM Native 1.58.0 or newer, a player with `preloadSeconds()` or `startBufferMs()` plays through this package's ExoPlayer (the core installs no Media3 of its own). Without this package such a player still plays, with the platform `MediaPlayer` and no forward buffer, and the app logs a `PamNative` warning that names this package.
+On Android it also gives the core's `<MediaPlayer>` its forward buffer: with PAM Native 1.58.0 or newer, a player with `preloadSeconds()` or `startBufferMs()` plays through this package's ExoPlayer (the core installs no Media3 of its own). Without this package such a player falls back to the platform `MediaPlayer`, with no forward buffer, and the app logs a `PamNative` warning that names this package. The platform player does not read every source: an HLS playlist of fragmented MP4 segments fails there (error `-1007` on API 36), so an app that streams fMP4 HLS needs this package.
 
 <a id="production-checklist"></a>
 ## <picture><img src=".github/assets/icons/shield.svg" width="22" height="22" alt=""></picture> Production checklist
@@ -142,7 +142,7 @@ On Android it also gives the core's `<MediaPlayer>` its forward buffer: with PAM
 
 | `pushinbr/pam-native-video` | `pushinbr/pam-native` | Android | iOS |
 | --- | --- | --- | --- |
-| 0.5.x | `>=1.58.0 <2.0.0` | API 26+, Media3 1.10.1; forward buffer of the core's `<MediaPlayer>` | 15+, external subtitles |
+| 0.5.x | `>=1.58.0 <2.0.0` | API 24+, Media3 1.10.1; forward buffer of the core's `<MediaPlayer>` | 15+, external subtitles |
 | 0.4.x | `>=0.8.0 <2.0.0` (tested with 1.14.x) | API 26+, Media3 1.9.3 | 15+, external subtitles |
 | 0.3.x | `>=0.8.0 <1.0.0` | API 26+ | 15+, no external subtitles |
 

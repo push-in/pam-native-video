@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         // pam-native.plugin.json android.minSdk.
-        minSdk = 26
+        minSdk = 24
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

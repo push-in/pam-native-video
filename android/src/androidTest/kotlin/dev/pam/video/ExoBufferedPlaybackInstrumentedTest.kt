@@ -106,6 +106,31 @@ class ExoBufferedPlaybackInstrumentedTest {
         assertTrue(await { player.isPlaying })
     }
 
+    /** One fMP4 file addressed by byte range: the core's MediaPlayer fallback rejects it. */
+    @Test
+    fun anHlsPlaylistOfFragmentedMp4ByteRangesPlaysOverHttp() {
+        val playlist = assetBytes("pam-fmp4/index.m3u8")
+        val media = assetBytes("pam-fmp4/video.mp4")
+        server = TestServer { request ->
+            if (request.path.endsWith(".m3u8")) {
+                Response(200, mapOf("Content-Type" to "application/vnd.apple.mpegurl"), playlist)
+            } else {
+                video(request, media)
+            }
+        }
+        val events = Events()
+        val player = create(Uri.parse(server!!.url("/index.m3u8")), events)
+
+        assertTrue("the fMP4 playlist prepares", events.prepared.await(20, TimeUnit.SECONDS))
+        assertNull(events.error)
+        assertEquals(64, events.width)
+        assertEquals(48, events.height)
+        assertEquals(2.0, events.durationMs / 1_000.0, 0.25)
+        main.post { player.play(1f) }
+        assertTrue(await { player.isPlaying })
+        assertTrue("its clock moves", await { player.positionMs > 0 })
+    }
+
     @Test
     fun aRateLimitedVideoWaitsWhatTheHostPolicySaysAndPlays() {
         val clip = assetBytes("pam-video/red-blue.mp4")
