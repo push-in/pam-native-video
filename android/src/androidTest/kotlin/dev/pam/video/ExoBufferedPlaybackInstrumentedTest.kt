@@ -138,10 +138,11 @@ class ExoBufferedPlaybackInstrumentedTest {
 
     @Test
     fun aRemotePlaylistCannotOpenAFileOfTheApp() {
-        val local = Uri.fromFile(asset("pam-video/red-blue.mp4"))
+        // The same segment plays when a playlist of the app names it.
+        val local = Uri.fromFile(asset("pam-hls/segment0.ts"))
         server = TestServer {
-            val playlist = "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:2\n#EXT-X-PLAYLIST-TYPE:VOD\n" +
-                "#EXTINF:2.0,\n$local\n#EXT-X-ENDLIST\n"
+            val playlist = "#EXTM3U\n#EXT-X-VERSION:7\n#EXT-X-TARGETDURATION:1\n#EXT-X-PLAYLIST-TYPE:VOD\n" +
+                "#EXTINF:1.0,\n$local\n#EXT-X-ENDLIST\n"
             Response(200, mapOf("Content-Type" to "application/vnd.apple.mpegurl"), playlist.toByteArray())
         }
         val events = Events()
